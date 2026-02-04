@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Video Clipper - Extract and export video segments with ease">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>Video Clipper</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Skip link for keyboard navigation -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="app">
+    <!-- Header -->
+    <header class="header" role="banner">
+      <div class="header-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+        <h1>Video Clipper</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-icon" id="keyboardShortcutsBtn" title="Keyboard shortcuts (?)" aria-label="Show keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" ry="2"/>
+            <line x1="6" y1="8" x2="6" y2="8"/>
+            <line x1="10" y1="8" x2="10" y2="8"/>
+            <line x1="14" y1="8" x2="14" y2="8"/>
+            <line x1="18" y1="8" x2="18" y2="8"/>
+            <line x1="6" y1="12" x2="18" y2="12"/>
+            <line x1="6" y1="16" x2="6" y2="16"/>
+            <line x1="18" y1="16" x2="18" y2="16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content" role="main">
+      <!-- Left Sidebar: Video List -->
+      <aside class="sidebar video-list-panel" aria-label="Video library" id="leftSidebar">
+        <div class="panel-header">
+          <h2>Videos</h2>
+          <div class="panel-actions">
+            <button class="btn btn-icon" id="refreshBtn" title="Refresh & rename files (kebab-case)" aria-label="Refresh videos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                <path d="M23 4v6h-6"/>
+                <path d="M1 20v-6h6"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+            </button>
+            <button class="btn btn-icon" id="uploadBtn" title="Upload video (Ctrl+U)" aria-label="Upload video">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </button>
+          </div>
+          <input type="file" id="uploadInput" accept="video/*" hidden aria-label="Select video file">
+        </div>
+        
+        <!-- Toolbar: Search, Sort, View Toggle -->
+        <div class="sidebar-toolbar">
+          <div class="panel-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" class="search-icon" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <label for="videoSearch" class="visually-hidden">Search videos</label>
+            <input type="text" id="videoSearch" placeholder="Search videos..." autocomplete="off">
+          </div>
+          <div class="toolbar-actions">
+            <div class="sort-dropdown">
+              <button class="btn btn-icon btn-xs" id="sortBtn" title="Sort videos" aria-label="Sort videos" aria-haspopup="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"/>
+                  <line x1="4" y1="12" x2="14" y2="12"/>
+                  <line x1="4" y1="18" x2="8" y2="18"/>
+                </svg>
+              </button>
+              <div class="sort-menu" id="sortMenu" role="menu">
+                <button class="sort-option active" data-sort="name" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                  Name
+                </button>
+                <button class="sort-option" data-sort="date" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                  Date
+                </button>
+                <button class="sort-option" data-sort="duration" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                  Duration
+                </button>
+                <button class="sort-option" data-sort="size" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                  Size
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        
+        <!-- Video count -->
+        <div class="video-count" id="videoCount">
+          <span class="count-number">0</span> videos
+        </div>
+        
+        <div class="video-list" id="videoList" role="listbox" aria-label="Video list">
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <span>Loading videos...</span>
+          </div>
+        </div>
+        <!-- Drop zone overlay -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Drop video here</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Video Player & Transcript -->
+      <div class="center-panel">
+        <!-- Video Player -->
+        <div class="video-player-section">
+          <div class="video-container" id="videoContainer">
+            <div class="empty-state">Select a video to begin</div>
+          </div>
+          <div class="video-controls" id="videoControls" style="display: none;">
+            <!-- I/O Point Indicator -->
+            <div class="io-points-bar" id="ioPointsBar">
+              <div class="io-point-display">
+                <span class="io-label">IN</span>
+                <span class="io-time" id="inPointTime">--:--</span>
+                <button class="btn btn-icon btn-xs" id="clearInPoint" title="Clear in point" aria-label="Clear in point">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <div class="io-duration" id="ioDuration">--:--</div>
+              <div class="io-point-display">
+                <span class="io-label">OUT</span>
+                <span class="io-time" id="outPointTime">--:--</span>
+                <button class="btn btn-icon btn-xs" id="clearOutPoint" title="Clear out point" aria-label="Clear out point">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-sm btn-primary" id="addIoSegmentBtn" title="Add I/O range to queue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Clip
+              </button>
+            </div>
+            <div class="timeline-wrapper">
+              <div class="timeline" id="timeline" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="timeline-progress" id="timelineProgress"></div>
+                <div class="timeline-segments" id="timelineSegments"></div>
+                <div class="timeline-thumb" id="timelineThumb"></div>
+                <div class="timeline-tooltip" id="timelineTooltip">0:00</div>
+              </div>
+            </div>
+            <div class="controls-row">
+              <div class="controls-left">
+                <button class="btn btn-icon" id="playPauseBtn" title="Play/Pause (Space)" aria-label="Play">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" id="playIcon" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" id="pauseIcon" style="display:none" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+                  </svg>
+                </button>
+                <button class="btn btn-icon" id="skipBackBtn" title="Skip back 10s (J)" aria-label="Skip back 10 seconds">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                    <polygon points="11 19 2 12 11 5 11 19"/>
+                    <text x="16" y="16" font-size="8" fill="currentColor" stroke="none">10</text>
+                  </svg>
+                </button>
+                <button class="btn btn-icon" id="skipForwardBtn" title="Skip forward 10s (L)" aria-label="Skip forward 10 seconds">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                    <polygon points="13 19 22 12 13 5 13 19"/>
+                    <text x="3" y="16" font-size="8" fill="currentColor" stroke="none">10</text>
+                  </svg>
+                </button>
+                <span class="time-display">
+                  <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+                </span>
+              </div>
+              <div class="controls-center">
+                <button class="btn btn-sm btn-ai" id="transcribeBtn" title="Generate AI transcript">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <span class="btn-text">Transcribe</span>
+                </button>
+                <button class="btn btn-sm btn-ai" id="generateTopicsBtn" title="Generate AI topics & summary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  Topics
+                </button>
+              </div>
+              <div class="controls-right">
+                <button class="btn btn-icon" id="playbackSpeedBtn" title="Playback speed" aria-label="Playback speed">
+                  <span class="speed-label">1x</span>
+                </button>
+                <button class="btn btn-icon" id="muteBtn" title="Mute (M)" aria-label="Mute">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" id="volumeIcon" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  </svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" id="mutedIcon" style="display:none" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                  </svg>
+                </button>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1" class="volume-slider" aria-label="Volume">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Panel with Tabs -->
+        <div class="content-panel" aria-label="Video content">
+          <!-- Tab Bar -->
+          <div class="tab-bar">
+            <div class="tab-buttons">
+              <button class="tab-btn active" data-tab="transcript">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>
+                </svg>
+                Transcript
+              </button>
+              <button class="tab-btn" data-tab="highlights" id="highlightsTab" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                Highlights
+                <span class="tab-badge" id="highlightsBadge"></span>
+              </button>
+              <button class="tab-btn" data-tab="clips" id="clipsTab" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>
+                </svg>
+                Clips
+                <span class="tab-badge" id="clipsBadge"></span>
+              </button>
+            </div>
+            <div class="tab-actions">
+              <button class="btn btn-sm" id="addSegmentBtn" title="Add custom segment (N)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add
+              </button>
+              <button class="btn btn-sm btn-secondary" id="addAllBtn" title="Add all to queue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                Add All
+              </button>
+            </div>
+          </div>
+
+          <!-- Transcript Tab -->
+          <div class="tab-content active" data-tab="transcript">
+            <!-- Topic Filter Bar -->
+            <div class="topic-filter-bar" id="topicFilterBar" style="display: none;">
+              <div class="topic-filters" id="topicFilters"></div>
+              <button class="info-btn" id="summaryInfoBtn" title="View summary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+              </button>
+            </div>
+            <!-- Summary Popover -->
+            <div class="summary-popover" id="summaryPopover" style="display: none;">
+              <div class="summary-popover-content" id="summaryContent"></div>
+            </div>
+            <!-- Transcript Search -->
+            <div class="transcript-search" id="transcriptSearchContainer">
+              <div class="search-input-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text" id="transcriptSearch" placeholder="Search transcript... (Ctrl+F)" autocomplete="off">
+                <div class="search-results-count" id="searchResultsCount"></div>
+                <div class="search-nav" id="searchNav" style="display: none;">
+                  <button class="btn btn-icon btn-xs" id="searchPrev" title="Previous match">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="18 15 12 9 6 15"/></svg>
+                  </button>
+                  <button class="btn btn-icon btn-xs" id="searchNext" title="Next match">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+                <button class="btn btn-icon btn-xs" id="clearSearch" title="Clear search" style="display: none;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="segments-list" id="segmentsList" role="list" aria-label="Segment list">
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/>
+                  </svg>
+                </div>
+                <span>No video selected</span>
+                <span class="empty-state-hint">Select a video from the left panel</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlights Tab -->
+          <div class="tab-content" data-tab="highlights">
+            <div class="highlights-list" id="highlightsList">
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                </div>
+                <span>No highlights yet</span>
+                <span class="empty-state-hint">Click "Topics" to generate AI highlights</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clips Tab (Long-form content suggestions) -->
+          <div class="tab-content" data-tab="clips">
+            <div class="clips-list" id="clipsList">
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40">
+                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
+                  </svg>
+                </div>
+                <span>No clip suggestions yet</span>
+                <span class="empty-state-hint">Click "Topics" to find YouTube-ready segments</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Queue & Export -->
+      <aside class="sidebar queue-panel" aria-label="Export queue">
+        <div class="queue-header">
+          <div class="queue-header-top">
+            <h2>Queue</h2>
+            <span class="queue-count" id="queueCount">0</span>
+          </div>
+          <div class="queue-header-actions" id="queueHeaderActions" style="display: none;">
+            <button class="queue-action-btn" id="mergeSelectedBtn" title="Merge selected">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+              </svg>
+              Merge
+            </button>
+            <button class="queue-action-btn" id="clearQueueBtn" title="Clear all">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Clear
+            </button>
+          </div>
+        </div>
+        
+        <div class="queue-list" id="queueList" role="list" aria-label="Queue items">
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              </svg>
+            </div>
+            <span>No clips in queue</span>
+            <span class="empty-state-hint">Click + on segments to add</span>
+          </div>
+        </div>
+        
+        <!-- Queue Summary (shows when items exist) -->
+        <div class="queue-summary" id="queueSummary" style="display: none;">
+          <span class="queue-summary-duration" id="queueTotalDuration">0:00</span>
+          <span class="queue-summary-label">total</span>
+        </div>
+        
+        <!-- Export Section -->
+        <div class="export-section">
+          <!-- Quick Export Presets -->
+          <div class="export-presets">
+            <button class="export-preset" data-preset="youtube" title="YouTube (16:9 MP4)">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+              <span>YouTube</span>
+            </button>
+            <button class="export-preset" data-preset="tiktok" title="TikTok/Reels (9:16 MP4)">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              <span>TikTok</span>
+            </button>
+            <button class="export-preset" data-preset="instagram" title="Instagram (1:1 MP4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+              <span>Instagram</span>
+            </button>
+            <button class="export-preset" data-preset="custom" title="Custom settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              <span>Custom</span>
+            </button>
+          </div>
+          
+          <!-- Advanced Options (Collapsible) -->
+          <div class="export-advanced" id="exportAdvanced" style="display: none;">
+            <div class="export-row">
+              <label>Mode</label>
+              <div class="toggle-group toggle-group-sm">
+                <button class="toggle-btn active" data-mode="single">Merged</button>
+                <button class="toggle-btn" data-mode="separate">Separate</button>
+              </div>
+            </div>
+            <div class="export-row">
+              <label>Format</label>
+              <div class="toggle-group toggle-group-sm">
+                <button class="toggle-btn active" data-format="mp4">MP4</button>
+                <button class="toggle-btn" data-format="webm">WebM</button>
+              </div>
+            </div>
+            <div class="export-row">
+              <label>Aspect</label>
+              <div class="toggle-group toggle-group-sm aspect-group">
+                <button class="toggle-btn active" data-aspect="original">Original</button>
+                <button class="toggle-btn" data-aspect="16:9">16:9</button>
+                <button class="toggle-btn" data-aspect="9:16">9:16</button>
+                <button class="toggle-btn" data-aspect="1:1">1:1</button>
+                <button class="toggle-btn" data-aspect="4:5">4:5</button>
+              </div>
+            </div>
+            <div class="export-row crop-position-group" id="cropPositionGroup" style="display: none;">
+              <label>Crop</label>
+              <div class="toggle-group toggle-group-sm">
+                <button class="toggle-btn" data-crop="left">Left</button>
+                <button class="toggle-btn active" data-crop="center">Center</button>
+                <button class="toggle-btn" data-crop="right">Right</button>
+              </div>
+            </div>
+            <div class="export-row crop-slider-group" id="cropSliderGroup" style="display: none;">
+              <label>Position <span id="cropSliderValue">50%</span></label>
+              <div class="crop-slider-wrap">
+                <input type="range" id="cropSlider" min="0" max="100" value="50" class="crop-slider">
+              </div>
+            </div>
+            <div class="export-row">
+              <label>Filename</label>
+              <input type="text" id="exportFilename" class="export-input" placeholder="clip" value="clip">
+            </div>
+            <div class="export-row">
+              <label>Censor</label>
+              <div class="censor-inline">
+                <button class="toggle-btn censor-toggle" id="censorToggleBtn">
+                  <span class="censor-status" id="censorIndicator">Off</span>
+                </button>
+                <button class="censor-manage-btn" id="manageCensorBtn" title="Manage words">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2m-9-11h2m18 0h2"/>
+                  </svg>
+                  <span class="censor-badge" id="censorBadge">0</span>
+                </button>
+                <input type="checkbox" id="censorToggle" style="display:none">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Export Actions -->
+          <div class="export-actions">
+            <button class="btn-export btn-preview" id="previewBtn" title="Preview merged clips">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+            <button class="btn-export btn-export-main" id="exportBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Preview Modal -->
+    <div class="modal" id="previewModal">
+      <div class="modal-content preview-modal-content">
+        <div class="modal-header">
+          <h3>Preview Queue</h3>
+          <span class="preview-aspect-label" id="previewAspectLabel"></span>
+          <button class="btn btn-icon modal-close" id="closePreviewModal">&times;</button>
+        </div>
+        <div class="preview-player">
+          <div class="preview-video-wrapper" id="previewVideoWrapper">
+            <video id="previewVideo"></video>
+          </div>
+          <!-- Crop slider in preview modal for 9:16 -->
+          <div class="preview-crop-slider" id="previewCropSlider" style="display: none;">
+            <label>Crop Position <span id="previewCropValue">50%</span></label>
+            <div class="crop-slider-container">
+              <span class="crop-slider-label">L</span>
+              <input type="range" id="previewCropRange" min="0" max="100" value="50" class="crop-slider">
+              <span class="crop-slider-label">R</span>
+            </div>
+          </div>
+          <div class="preview-info">
+            <span id="previewClipInfo">Clip 1 of 1</span>
+          </div>
+          <div class="preview-controls">
+            <button class="btn btn-icon" id="previewPrev">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+            <button class="btn btn-icon btn-lg" id="previewPlayPause">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </button>
+            <button class="btn btn-icon" id="previewNext">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Progress Modal -->
+    <div class="modal" id="exportModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Exporting...</h3>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="exportProgressFill"></div>
+          </div>
+          <p class="progress-text" id="exportProgressText">Preparing export...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing Modal (for transcription/topics) -->
+    <div class="modal" id="processingModal">
+      <div class="modal-content processing-modal-content">
+        <div class="modal-header">
+          <h3 id="processingTitle">Processing...</h3>
+        </div>
+        <div class="progress-container">
+          <div class="processing-spinner"></div>
+          <p class="progress-text" id="processingText">Initializing...</p>
+          
+          <div class="transcription-progress" id="transcriptionProgress" style="display:none;">
+            <!-- Progress bar -->
+            <div class="progress-bar-container" id="progressBarContainer" style="display:none;">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill" style="width:0%"></div>
+              </div>
+              <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+            
+            <!-- Stats grid -->
+            <div class="progress-stats">
+              <div class="stat-item" id="progressMode" style="display:none;">
+                <span class="stat-label">Mode</span>
+                <span class="stat-value" id="modeValue">--</span>
+              </div>
+              <div class="stat-item" id="progressDuration" style="display:none;">
+                <span class="stat-label">Duration</span>
+                <span class="stat-value" id="durationValue">--</span>
+              </div>
+              <div class="stat-item" id="progressLanguage" style="display:none;">
+                <span class="stat-label">Language</span>
+                <span class="stat-value" id="languageValue">--</span>
+              </div>
+              <div class="stat-item" id="progressChunk" style="display:none;">
+                <span class="stat-label">Chunk</span>
+                <span class="stat-value" id="chunkValue">--</span>
+              </div>
+              <div class="stat-item" id="progressSegments" style="display:none;">
+                <span class="stat-label">Segments</span>
+                <span class="stat-value" id="segmentsValue">0</span>
+              </div>
+              <div class="stat-item" id="progressETA" style="display:none;">
+                <span class="stat-label">ETA</span>
+                <span class="stat-value" id="etaValue">--</span>
+              </div>
+            </div>
+            
+            <!-- Current time range -->
+            <div class="progress-range" id="progressRange" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+              <span id="rangeValue">--</span>
+            </div>
+            
+            <!-- Status message -->
+            <div class="progress-status" id="progressStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segment Editor Modal -->
+    <div class="modal" id="segmentModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="segmentModalTitle">Add Segment</h3>
+          <button class="btn btn-icon modal-close" id="closeSegmentModal">&times;</button>
+        </div>
+        <div class="segment-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Start Time</label>
+              <input type="text" id="segmentStart" placeholder="0:00">
+            </div>
+            <div class="form-group">
+              <label>End Time</label>
+              <input type="text" id="segmentEnd" placeholder="0:00">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Label (optional)</label>
+            <input type="text" id="segmentLabel" placeholder="Segment description">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" id="cancelSegment">Cancel</button>
+            <button class="btn btn-primary" id="saveSegment">Save Segment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal" id="shortcutsModal" role="dialog" aria-labelledby="shortcutsTitle">
+      <div class="modal-content shortcuts-modal-content">
+        <div class="modal-header">
+          <h3 id="shortcutsTitle">Keyboard Shortcuts</h3>
+          <button class="btn btn-icon modal-close" id="closeShortcutsModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="shortcuts-list">
+          <div class="shortcuts-group">
+            <h4>Playback</h4>
+            <div class="shortcut"><kbd>Space</kbd><span>Play / Pause</span></div>
+            <div class="shortcut"><kbd>J</kbd><span>Skip back 10s</span></div>
+            <div class="shortcut"><kbd>L</kbd><span>Skip forward 10s</span></div>
+            <div class="shortcut"><kbd>←</kbd><span>Skip back 5s</span></div>
+            <div class="shortcut"><kbd>→</kbd><span>Skip forward 5s</span></div>
+            <div class="shortcut"><kbd>M</kbd><span>Mute / Unmute</span></div>
+            <div class="shortcut"><kbd>↑</kbd><span>Volume up</span></div>
+            <div class="shortcut"><kbd>↓</kbd><span>Volume down</span></div>
+          </div>
+          <div class="shortcuts-group">
+            <h4>Clip Marking</h4>
+            <div class="shortcut"><kbd>I</kbd><span>Set in point</span></div>
+            <div class="shortcut"><kbd>O</kbd><span>Set out point</span></div>
+            <div class="shortcut"><kbd>X</kbd><span>Clear in/out points</span></div>
+            <div class="shortcut"><kbd>Enter</kbd><span>Add I/O clip to queue</span></div>
+          </div>
+          <div class="shortcuts-group">
+            <h4>Segments</h4>
+            <div class="shortcut"><kbd>N</kbd><span>Add new segment</span></div>
+            <div class="shortcut"><kbd>Shift + Click</kbd><span>Select range</span></div>
+            <div class="shortcut"><kbd>Ctrl + F</kbd><span>Search transcript</span></div>
+          </div>
+          <div class="shortcuts-group">
+            <h4>General</h4>
+            <div class="shortcut"><kbd>Ctrl + U</kbd><span>Upload video</span></div>
+            <div class="shortcut"><kbd>?</kbd><span>Show shortcuts</span></div>
+            <div class="shortcut"><kbd>Esc</kbd><span>Close modal</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Censor Words Modal -->
+    <div class="modal" id="censorModal" role="dialog" aria-labelledby="censorTitle">
+      <div class="modal-content censor-modal-content">
+        <div class="modal-header">
+          <h3 id="censorTitle">Manage Censor Words</h3>
+          <button class="btn btn-icon modal-close" id="closeCensorModal" aria-label="Close">&times;</button>
+        </div>
+        <div class="censor-form">
+          <!-- Settings Row -->
+          <div class="censor-settings-row">
+            <div class="censor-setting">
+              <label for="censorMode">Mode:</label>
+              <select id="censorMode">
+                <option value="bleep">Bleep tone</option>
+                <option value="mute">Silence</option>
+              </select>
+            </div>
+            <div class="censor-setting">
+              <label for="censorMatchMode">Match:</label>
+              <select id="censorMatchMode">
+                <option value="contains">Contains</option>
+                <option value="exact">Exact</option>
+                <option value="regex">Regex</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Preset Buttons -->
+          <div class="censor-presets">
+            <span class="preset-label">Load preset:</span>
+            <button class="btn btn-sm btn-ghost" id="loadMildPreset">Mild</button>
+            <button class="btn btn-sm btn-ghost" id="loadModeratePreset">Moderate</button>
+            <button class="btn btn-sm btn-ghost" id="loadStrongPreset">Strong</button>
+            <button class="btn btn-sm btn-ghost btn-danger" id="clearAllWords" title="Clear all">Clear</button>
+          </div>
+
+          <!-- Add Word Form -->
+          <div class="censor-input-row">
+            <select id="censorCategory" title="Category">
+              <option value="custom">Custom</option>
+              <option value="profanity">Profanity</option>
+              <option value="names">Names</option>
+              <option value="brands">Brands</option>
+              <option value="sensitive">Sensitive</option>
+            </select>
+            <input type="text" id="censorWordInput" placeholder="Enter word to censor..." autocomplete="off">
+            <button class="btn btn-primary" id="addCensorWordBtn">Add</button>
+          </div>
+          
+          <!-- Word List -->
+          <div class="censor-words-list" id="censorWordsList">
+            <div class="empty-censor-list">No words added yet</div>
+          </div>
+          
+          <!-- Import/Export -->
+          <div class="censor-io-row">
+            <button class="btn btn-sm btn-ghost" id="exportCensorList">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export List
+            </button>
+            <button class="btn btn-sm btn-ghost" id="importCensorList">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Import List
+            </button>
+            <input type="file" id="importCensorFile" accept=".json" style="display: none;">
+          </div>
+          
+          <div class="censor-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>Censored words will be <strong id="censorModeDesc">bleeped</strong> in exported clips and shown as ●●●● in the transcript.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" role="alert" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
